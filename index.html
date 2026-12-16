@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VVT - Vinicius Vidal Team</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root { --azul:#05204a; --verm:#d8111c; --bg:#eef1f7; --card:#fff; color-scheme:light; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--azul); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:520px; margin:auto; padding:16px; }
+  header { background:#fff; border-radius:12px; border-bottom:5px solid var(--verm); padding:14px; text-align:center; margin-bottom:14px; }
+  header img { width:100%; max-width:280px; }
+  .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .ok { color:#1c7c4a; font-weight:700; } .erro { color:#b3261e; font-weight:700; }
+  button { font:inherit; padding:10px 14px; border-radius:8px; border:1px solid var(--azul); background:var(--azul); color:#fff; cursor:pointer; }
+  footer { text-align:center; border-top:3px solid var(--verm); margin-top:16px; padding-top:10px; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.png" alt="Vinicius Vidal Team, Judô e Jiu-Jitsu"></header>
+
+  <section class="card" id="entrada">
+    <p><b>Bem-vindo!</b> Entre com a sua conta Google para continuar.</p>
+    <div id="botao"></div>
+  </section>
+
+  <section class="card" id="resultado" hidden>
+    <p id="status" role="status"></p>
+    <button id="sair" hidden>Sair</button>
+  </section>
+
+  <footer id="rodape">Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.</footer>
+</main>
+
+<script>
+const CLIENT_ID = '718631361035-lsaj1g8me7eoqfl3ccnr6lcbl2117m97.apps.googleusercontent.com';
+const API = 'https://script.google.com/macros/s/AKfycby4W_RzYcdu18XJx5aKwrqB74nqErfTvr5nzGeYnBd9rDHXYPQdI4c1_DSImvQ6Bh-JJw/exec';
+const $ = id => document.getElementById(id);
+let token = '';
+
+// Sem cabeçalhos extras: evita a checagem prévia (CORS) que o Apps Script não aceita.
+async function chamar(corpo) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ token, ...corpo }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro);
+  return j.dados;
+}
+
+async function aoEntrar(resposta) {
+  token = resposta.credential;
+  $('entrada').hidden = true;
+  $('resultado').hidden = false;
+  $('status').className = '';
+  $('status').textContent = 'Conectando...';
+  try {
+    const d = await chamar({ acao: 'carregar' });
+    const quem = d.papel === 'professor' ? 'Professor' : 'Responsável';
+    $('status').className = 'ok';
+    $('status').textContent = `Conectado como ${d.email}. Acesso: ${quem}. Alunos visíveis: ${d.tabelas.Alunos.length}.`;
+    if (d.config.polo) $('rodape').textContent = d.config.polo;
+  } catch (e) {
+    $('status').className = 'erro';
+    $('status').textContent = 'Não foi possível entrar: ' + e.message;
+  }
+  $('sair').hidden = false;
+}
+
+$('sair').onclick = () => {
+  token = '';
+  google.accounts.id.disableAutoSelect();
+  $('resultado').hidden = true;
+  $('entrada').hidden = false;
+};
+
+window.onload = () => {
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: aoEntrar });
+  google.accounts.id.renderButton($('botao'),
+    { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'pt-BR' });
+};
+</script>
+</body>
+</html>
