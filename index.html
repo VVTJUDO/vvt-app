@@ -1,85 +1,310 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VVT - Vinicius Vidal Team</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@1,700&display=swap">
 <style>
-  :root { --azul:#05204a; --verm:#d8111c; --bg:#eef1f7; --card:#fff; color-scheme:light; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--azul); font:16px/1.5 system-ui,sans-serif; }
-  main { max-width:520px; margin:auto; padding:16px; }
-  header { background:#fff; border-radius:12px; border-bottom:5px solid var(--verm); padding:14px; text-align:center; margin-bottom:14px; }
-  header img { width:100%; max-width:280px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:12px; }
-  .ok { color:#1c7c4a; font-weight:700; } .erro { color:#b3261e; font-weight:700; }
-  button { font:inherit; padding:10px 14px; border-radius:8px; border:1px solid var(--azul); background:var(--azul); color:#fff; cursor:pointer; }
-  footer { text-align:center; border-top:3px solid var(--verm); margin-top:16px; padding-top:10px; font-size:.85rem; }
-</style>
-</head>
-<body>
-<main>
-  <header><img src="logo.png" alt="Vinicius Vidal Team, Judô e Jiu-Jitsu"></header>
+:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--tx:#14213d;--mu:#56627a;--ac:#1f3f8f;--on:#fff;--ok:#1c7c4a;--no:#b3261e;--ln:#d6dce8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1526;--card:#18223a;--tx:#eef1f8;--mu:#a5b0c8;--ac:#8eabff;--on:#0e1526;--ok:#6fd39c;--no:#ff948c;--ln:#2d3a59}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1526;--card:#18223a;--tx:#eef1f8;--mu:#a5b0c8;--ac:#8eabff;--on:#0e1526;--ok:#6fd39c;--no:#ff948c;--ln:#2d3a59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{margin:0 0 12px;font-size:1.6rem}
+button,select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:9px 12px;min-height:42px}
+input,select{width:100%}button{cursor:pointer}.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}nav button{flex:1;padding:8px 2px;font-size:.9rem}
+.item{background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+small{color:var(--mu)}.belt{height:14px;border-radius:3px;margin-top:8px;border:1px solid var(--ln);position:relative}
+.ok{color:var(--ok)}.no{color:var(--no)}label{display:block;margin-bottom:8px}
+header{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border-bottom:5px solid #d8111c;text-align:center}
+#logo{width:100%;max-width:300px;display:inline-block}
+nav button,.item b,summary{font-family:Saira,system-ui,sans-serif;font-style:italic;font-weight:700}
+:root{--bg:#eef1f7;--tx:#05204a;--ac:#05204a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#04102a;--card:#0c1c42;--tx:#eef2fb;--ac:#d8111c;--on:#fff;--ln:#27407a}}
+:root[data-theme=dark]{--bg:#04102a;--card:#0c1c42;--tx:#eef2fb;--ac:#d8111c;--on:#fff;--ln:#27407a}
+</style><script src="https://accounts.google.com/gsi/client" async defer></script>
+</head><body><main>
+<header><img id="logo" alt="Vinicius Vidal Team, Judô e Jiu-Jitsu" src="logo.png"></header>
+<section id="login" class="item"><p><b>Bem-vindo!</b> Entre com a sua conta Google para continuar.</p><div id="botao"></div><p id="loginmsg" role="status"></p></section>
+<div id="app" hidden>
+<div class="row"><small id="quem"></small><button id="sair">Sair</button></div>
+<small id="estado" role="status"></small>
+<nav id="who"></nav><nav id="tabs"></nav><div id="view"></div>
+</div>
+<footer id="rodape" style="text-align:center;border-top:3px solid #d8111c;margin-top:16px;padding-top:10px"><small>Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.</small></footer>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+<script>const C={b:'#fff',c:'#9aa0a8',a:'#1e5bc6',y:'#f2c80f',l:'#ee7a1a',v:'#23864a',r:'#6b35a8',m:'#714324',p:'#111'};
+// nome, kyu, cores, idade mínima, meses na faixa anterior
+const B=[['Branca','Iniciante','b',0,0],['Branca/Cinza','11º Kyu','bc',4,3],['Cinza','10º Kyu','c',5,3],['Cinza/Azul','9º Kyu','ca',6,6],['Azul','8º Kyu','a',7,6],['Azul/Amarela','7º Kyu','ay',8,6],['Amarela','6º Kyu','y',9,6],['Amarela/Laranja','5º Kyu','yl',10,12],['Laranja','4º Kyu','l',11,12],['Verde','3º Kyu','v',12,12],['Roxa','2º Kyu','r',13,12],['Marrom','1º Kyu','m',14,12],['Preta','1º Dan','p',16,24],['Preta','2º Dan','p',20,48],['Preta','3º Dan','p',25,60],['Preta','4º Dan','p',30,60],['Preta','5º Dan','p',36,72]];
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(new Date()),mes=today.slice(0,7);
+const br=d=>d?d.split('-').reverse().join('/'):'';
+let D={turmas:[],turmaIds:[],planos:[],planoIds:[],car:{},prof:{},avisos:[],visto:0,al:[]};
+let who=0,tab=0,kid=0,fil=0,ref=mes,aviso='',tur=0;
+const Q=['Algum médico já disse que o aluno tem problema de coração e só deve fazer atividade física com orientação médica?','Sente dor no peito ao fazer atividade física?','No último mês, sentiu dor no peito sem estar praticando atividade física?','Perde o equilíbrio por tontura ou já perdeu a consciência?','Tem problema ósseo ou articular que pode piorar com atividade física?','Toma remédio para pressão arterial ou coração?','Há qualquer outra razão para não praticar atividade física?'];
+const precisa=s=>idade(s)>40||!!s.parq?.r.includes(true);
+const saude=s=>{const p=!s.parq?'PAR-Q pendente':meses(s.parq.d)>=12?'PAR-Q vencido':'PAR-Q preenchido em '+br(s.parq.d);return `<small class="${!s.parq||precisa(s)?'no':'ok'}">${p}${precisa(s)?'. Atestado médico obrigatório':''}</small>`};
+const opt=v=>D.turmas.map((t,j)=>`<option value="${j}" ${j==v?'selected':''}>${esc(t)}</option>`).join('');
+const confTxt=s=>{const c=D.conf?.[D.turmaIds[s.t]];return c?`Já confirmaram hoje: ${c.ok} de ${c.total} alunos da turma`:''};
+const foi=s=>!!s.ci?.includes(today);
+const confirmados=t=>{const a=D.al.filter(s=>s.ativo&&s.t==t);return `Check-in: ${a.filter(foi).length} de ${a.length} alunos confirmaram`};
+const planoDe=s=>D.planos[s.plano];
+const planOpt=v=>'<option value="">Sem plano</option>'+D.planos.map((p,j)=>`<option value="${j}" ${v!==''&&v==j?'selected':''}>${esc(p.n)} - ${rs(p.v)}</option>`).join('');
+const fm=p=>p.t?' ('+p.t+')':'';
+let PIX=[];
+const pixBox=()=>`<div class="item"><b>Pagamento por Pix</b><br><small>Escolha a chave que preferir:</small>${PIX.map((k,j)=>`<p class="row"><span style="user-select:all">${k}</span><button data-a="copia" data-i="${j}">Copiar</button></p>`).join('')}</div>`;
+const exameInfo=()=>exame()?`<div class="item"><b>Exame de graduação: ${br(exame().d)}</b><br><small>A frequência mínima de 75% conta até ${br(exame().ate)}.</small></div>`:'';
+const exameForm=()=>`${exameInfo()}<details class="item"><summary>Definir data do exame</summary><label>Dia da graduação<input type="date" id="ed" value="${D.exame?.d||''}"></label><label>Frequência contada até<input type="date" id="ea" value="${D.exame?.ate||''}"></label><button class="on" data-a="exame">Salvar datas</button></details>`;
+const avisosHtml=prof=>(D.avisos||[]).map((a,j)=>`<p><b>${esc(a.t)}</b>${!prof&&a.id>(D.visto||0)?' <small class="no">Novo</small>':''}<br><small>${br(a.d)}</small><br>${esc(a.m)}${a.img?`<img src="${esc(a.img)}" alt="Imagem do aviso" style="max-width:100%;display:block;margin-top:8px;border-radius:8px">`:''}${prof?`<br><button data-a="delav" data-i="${j}">Excluir</button>`:''}</p>`).reverse().join('');
+let foto='';
+const muralForm=()=>(foto='')+`<div class="item"><label>Título<input id="mt"></label><label>Mensagem<input id="mm"></label><label>Imagem (opcional)<input type="file" accept="image/*" id="mi"></label><img id="mp" alt="Prévia da imagem" hidden style="max-width:100%;margin-bottom:8px"><button class="on" data-a="mural">Publicar aviso</button> <small id="me" role="status"></small></div><div class="item"><b>Publicados</b>${avisosHtml(true)||'<br><small>Nenhum aviso.</small>'}</div>`;
+const muralPai=()=>{const n=(D.avisos||[]).filter(a=>a.id>(D.visto||0)).length;return D.avisos?.length?`<details class="item" ${n?'open':''}><summary>Mural de avisos ${n?`(${n} novo${n>1?'s':''})`:''}</summary>${avisosHtml(false)}${n?'<button data-a="lido">Marcar como lido</button>':''}</details>`:''};
+const chamada=()=>`<label>Turma<select id="tur">${opt(tur)}</select></label><p><small>Aula de ${br(today)}</small></p><div class="item"><b>${confirmados(tur)}</b></div>`+(D.al.map((s,i)=>s.ativo&&s.t==tur?`<div class="item"><div class="row"><span>${esc(s.n)}${foi(s)?'<br><small class="ok">Fez check-in</small>':''}</span><span><button class="${s.pres.includes(today)?'on':''}" data-a="pres" data-i="${i}">Presente</button> <button class="${s.faltas.includes(today)?'on':''}" data-a="falta" data-i="${i}">Falta</button></span></div>${saude(s)}</div>`:'').join('')||'<p>Nenhum aluno ativo nesta turma.</p>');
+const aulasDe=s=>`<div class="item"><b>${esc(D.turmas[s.t])}</b><br><p style="font-size:1.7rem;margin:6px 0"><b>${freq(s)}%</b> <small>de frequência</small></p><small><b>${noPrazo(s,'pres')} aulas frequentadas</b> de ${noPrazo(s,'pres')+noPrazo(s,'faltas')}, desde ${br(s.desde)}</small><details><summary>Últimas aulas</summary>${[...s.pres.map(d=>[d,'Presente']),...s.faltas.map(d=>[d,'Falta'])].sort().reverse().slice(0,12).map(([d,x])=>`<small class="${x=='Falta'?'no':'ok'}">${br(d)}: ${x}</small><br>`).join('')}</details></div>`;
+const COL=['1º lugar','2º lugar','3º lugar','5º lugar','Participação'];
+const comps=(s,i)=>(s.comp||[]).map((c,j)=>[c,j]).sort((a,b)=>b[0].d.localeCompare(a[0].d)).map(([c,j])=>`<p><b>${esc(c.col)}</b>: ${esc(c.n)}<br><small>${br(c.d)}${c.cat?', '+esc(c.cat):''}</small>${i!=null?` <button data-a="delc" data-i="${i}" data-j="${j}">Excluir</button>`:''}</p>`).join('');
+const compForm=()=>`<div class="item"><label>Aluno<select id="ca">${D.al.map((s,i)=>s.ativo?`<option value="${i}">${esc(s.n)}</option>`:'').join('')}</select></label><label>Competição<input id="cn"></label><label>Data<input type="date" id="cd" value="${today}"></label><label>Categoria (idade e peso)<input id="cc"></label><label>Resultado<select id="cr">${COL.map(c=>`<option>${c}</option>`).join('')}</select></label><button class="on" data-a="comp">Salvar resultado</button> <small id="cm" role="status"></small></div>`+D.al.map((s,i)=>s.comp?.length?`<div class="item"><b>${esc(s.n)}</b>${comps(s,i)}</div>`:'').join('');
+const T={lgpd:['Termo de consentimento (LGPD)','Autorizo a Vinicius Vidal Team a usar os dados do aluno e os meus (cadastro, presenças, graduações, competições, registros, carteirinha, pagamentos e informações de saúde do PAR-Q) somente para administrar as aulas e proteger o aluno. Os dados não serão vendidos. Posso pedir acesso, correção ou exclusão, e retirar este consentimento, falando com o professor.'],
+img:['Termo de autorização de imagem','Sobre o uso gratuito de fotos e vídeos do aluno, feitos em aulas, exames e competições, nas redes sociais e materiais de divulgação da Vinicius Vidal Team. Posso mudar esta decisão a qualquer momento, avisando o professor.'],
+pratica:['Termo de autorização para prática de judô','Autorizo o aluno a praticar judô na Vinicius Vidal Team. Sei que é um esporte de contato, com quedas, e que há risco de lesões. Declaro que as informações de saúde são verdadeiras, que avisarei qualquer mudança e que apresentarei atestado médico quando exigido.']};
+const pendente=s=>Object.keys(T).find(k=>!s.termos?.[k]);
+const lista3=(s,i)=>Object.entries(T).map(([k,[t]])=>{const x=s.termos?.[k];return `<p><small>${t}: ${x?'assinado em '+br(x.d)+(k=='img'?(x.ok?' (autorizado)':' (não autorizado)'):''):'pendente'}</small>${x?` <button data-a="tpdf" data-i="${i}" data-k="${k}">PDF</button>`:''}</p>`}).join('');
+const termoForm=s=>{const k=pendente(s),n=Object.keys(T).indexOf(k)+1;return `<h2 style="font-size:1.2rem">Termo ${n} de 3</h2><label>Aluno<select id="kid">${D.al.map((x,i)=>`<option value="${i}" ${i==kid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><div class="item"><b>${T[k][0]}</b><p><small>${T[k][1]}</small></p>${k=='img'?'<label>Sua decisão<select id="tok"><option value="">Escolha</option><option value="1">Autorizo</option><option value="0">Não autorizo</option></select></label>':''}<label>Nome completo do responsável<input id="tn" value="${esc(s.r)}"></label><label>CPF<input id="tc" inputmode="numeric"></label><small>Assine com o dedo:</small><canvas id="sig" width="600" height="200" style="width:100%;background:#fff;border:1px solid var(--ln);border-radius:8px;touch-action:none"></canvas><p><button data-a="limpa">Limpar</button> <button class="on" data-a="assina">${k=='lgpd'?'Assinar e entrar com Google (simulação)':'Assinar'}</button></p><small id="lm" class="no" role="status"></small></div>`};
+async function termoPdf(s,k){
+ const dl=await window.claude?.use('downloads');if(!dl||!window.jspdf)return false;
+ const x=s.termos[k];if(!x.sig&&x.sigId)x.sig=await carregarImagem(x.sigId);const d=new jspdf.jsPDF();d.addImage($('logo'),'PNG',14,8,55,25.7);d.setDrawColor(216,17,28);d.setLineWidth(1);d.line(14,38,196,38);d.setTextColor(5,32,74);
+ d.setFontSize(14);d.text(T[k][0],105,50,{align:'center'});d.setFontSize(11);
+ const corpo=d.splitTextToSize(T[k][1],180);d.text(corpo,14,62);let y=62+corpo.length*6+8;
+ ['Aluno: '+s.n,'Responsável: '+x.n,'CPF: '+x.c,...(k=='img'?['Decisão: '+(x.ok?'AUTORIZO':'NÃO AUTORIZO')]:[]),'Data: '+br(x.d)].forEach(t=>{d.text(t,14,y);y+=7});
+ d.addImage(x.sig,'PNG',65,y+6,80,26.7);d.setDrawColor(5,32,74);d.setLineWidth(.4);d.line(60,y+34,150,y+34);d.text(x.n,105,y+40,{align:'center'});
+ d.setFontSize(8);d.text('Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.',105,289,{align:'center'});
+ try{await dl.save({filename:`termo-${k}.pdf`,data:d.output('blob')});return true}catch(e){return false}
+}
+let riscou=false,desenha=false;
+const ponto=e=>{const c=e.target,r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+document.addEventListener('pointerdown',e=>{if(e.target.id!='sig')return;desenha=true;const g=e.target.getContext('2d');g.lineWidth=3;g.lineCap='round';g.strokeStyle='#05204a';g.beginPath();g.moveTo(...ponto(e))});
+document.addEventListener('pointermove',e=>{if(!desenha||e.target.id!='sig')return;const g=e.target.getContext('2d');g.lineTo(...ponto(e));g.stroke();riscou=true});
+['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>desenha=false));
+const parqForm=s=>`<details class="item"><summary><b>Questionário PAR-Q</b><br>${saude(s)}</summary>${idade(s)>40?'<p class="no">Acima de 40 anos: o atestado médico é obrigatório.</p>':''}${Q.map((q,j)=>`<p><small>${q}</small><br>${['Sim','Não'].map((t,k)=>`<label style="display:inline-block;margin-right:16px"><input type="radio" style="width:auto;min-height:0" name="q${j}" value="${1-k}" ${s.parq&&s.parq.r[j]==!k?'checked':''}> ${t}</label>`).join('')}</p>`).join('')}<button class="on" data-a="parq">Salvar questionário</button> <small id="pm" role="status"></small></details>`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>persist();
+const belt=i=>{const[a,b=a]=[...B[i][2]].map(k=>C[k]);return `<div class="belt" role="img" aria-label="Faixa ${B[i][0]}" style="background:linear-gradient(90deg,${b} 20%,${a} 20% 80%,${b} 80%)"></div>`};
+const meses=(d,ate)=>{const a=new Date(d+'T12:00'),n=ate?new Date(ate+'T12:00'):new Date();return Math.max(0,(n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth()-(n.getDate()<a.getDate()))};
+const idade=s=>Math.floor(meses(s.nasc)/12);
+const exame=()=>D.exame&&D.exame.d>=today?D.exame:null;
+const noPrazo=(s,k)=>s[k].filter(d=>d>=s.desde&&(!exame()||d<=exame().ate)).length;
+const freq=s=>{const p=noPrazo(s,'pres'),t=p+noPrazo(s,'faltas');return t?Math.floor(100*p/t):0};
+function status(s){const nx=B[s.f+1],m=meses(s.desde),fq=freq(s);
+ if(!nx)return{m,fq,txt:'5º Dan: as graduações superiores seguem regra própria.',falta:['regra própria']};
+ const car=D.car[s.f+1]??nx[4],falta=[];
+ if(meses(s.desde,exame()?.d)<car)falta.push(`carência (${meses(s.desde,exame()?.d)} de ${car} meses)`);
+ if(fq<75)falta.push(`frequência (${fq}% de 75%)`);
+ if(idade(s)<nx[3])falta.push(`idade mínima (${nx[3]} anos)`);
+ return{m,fq,car,falta,txt:falta.length?'Falta '+falta.join(', '):'Apto para '+nx[0]+' ('+nx[1]+')'+(s.f>=11?'. Conferir pontos, módulos e exame':'')}}
+const card=(s,i)=>{const x=status(s);return `<b>${esc(s.n)}</b><br><small>${B[s.f][0]} (${B[s.f][1]}), há ${x.m} meses, desde ${br(s.desde)}<br>Frequência na faixa: ${x.fq}%${x.car!=null?'. Carência: '+x.car+' meses':''}</small>${belt(s.f)}<b class="${x.falta.length?'no':'ok'}">${x.txt}</b>`};
+const nav=(id,l,cur,a)=>$(id).innerHTML=l.map((t,i)=>`<button class="${i==cur?'on':''}" data-a="${a}" data-i="${i}">${t}</button>`).join('');
+const lista=()=>D.al.map((s,i)=>[s,i]).filter(([s])=>!fil||s.ativo==(fil==1));
+const filtro=()=>`<nav>${['Geral','Ativos','Inativos'].map((t,i)=>`<button class="${fil==i?'on':''}" data-a="fil" data-i="${i}">${t}</button>`).join('')}</nav><p><button data-a="pdf">Salvar em PDF</button> <small role="status">${aviso}</small></p>`;
+const vd=p=>typeof p=='string'?{d:p,v:null}:p;
+const rs=v=>v==null?'valor não informado':'R$ '+v.toFixed(2).replace('.',',');
+const pago=s=>s.pg[ref]?`<b class="ok">Pago: ${rs(vd(s.pg[ref]).v)} em ${br(vd(s.pg[ref]).d)}${fm(vd(s.pg[ref]))}</b>`:'<b class="no">Pendente</b>';
+const ultimo=s=>{const m=s.pg[ref]?ref:Object.keys(s.pg).sort().pop(),v=m?vd(s.pg[m]).v:null;return v==null?'':v.toFixed(2).replace('.',',')};
+const historico=s=>Object.keys(s.pg).sort().reverse().map(m=>`${br(m)}: ${rs(vd(s.pg[m]).v)}, pago em ${br(vd(s.pg[m]).d)}${fm(vd(s.pg[m]))}`).join('<br>')||'Sem pagamentos registrados.';
+function draw(){
+ if(papel=='professor')nav('who',['Professor','Responsável'],who,'who');else $('who').innerHTML='';
+ nav('tabs',who?[]:['Chamada','Faixas','Matrícula','Financeiro','Competições','Mural'],tab,'tab');
+ let h='';
+ if(who){const s=D.al[kid];
+  h=`<h2 style="font-size:1.2rem">${s.tr=='Sr.'?'Seja bem-vindo, Sr.':s.tr=='Sra.'?'Seja bem-vinda, Sra.':'Seja bem-vindo(a), Sr(a).'} ${esc(s.r)}</h2>${muralPai()}<label>Aluno<select id="kid">${D.al.map((x,i)=>`<option value="${i}" ${i==kid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><div class="item">${card(s,kid)}</div>${s.ativo?`<div class="item"><b>Treino de hoje, ${br(today)}</b><br><small>${esc(D.turmas[s.t])}</small><br><small><b>${confTxt(s)}</b></small>${s.pres.includes(today)||s.faltas.includes(today)?`<p>Chamada de hoje já registrada: <b>${s.pres.includes(today)?'Presente':'Falta'}</b></p>`:`<p><button class="${foi(s)?'':'on'}" data-a="ci">${foi(s)?'Cancelar check-in':'Fazer check-in'}</button></p>`}${foi(s)?'<small class="ok">Presença confirmada. O professor já pode ver.</small>':''}</div>`:''}
+  <div class="item"><b>Competições</b>${comps(s)||'<br><small>Nenhum resultado registrado.</small>'}</div>${exameInfo()}${aulasDe(s)}${parqForm(s)}
+  <div class="item"><b>Histórico de faixas</b>${s.hist.slice().reverse().map(g=>`<br><small>${br(g.d)}: ${B[g.f][0]} (${B[g.f][1]})</small>${belt(g.f)}`).join('')}</div>
+  ${['FJERJ','CBJ'].map(k=>`<div class="item"><b>Registro ${k}</b>: ${esc(s.reg[k]||'não informado')}${k=='FJERJ'&&s.cart[k]?`<img src="${esc(s.cart[k])}" alt="Carteirinha ${k}" style="max-width:100%;display:block;margin-top:8px">`:''}</div>`).join('')}
+  <div class="item"><b>Plano</b><br><small>${planoDe(s)?esc(planoDe(s).n)+': '+rs(planoDe(s).v)+' por mês':'Nenhum plano vinculado.'}</small></div>${pixBox()}<div class="item"><b>Mensalidades</b><br><small>${historico(s)}</small></div>`;
+ if(pendente(s)){h=termoForm(s);riscou=false}else h+=`<div class="item"><b>Termos assinados</b>${lista3(s,kid)}</div>`;
+ }else if(tab==0){
+  h=chamada();
+ }else if(tab==1){
+  h=exameForm()+D.al.map((s,i)=>s.ativo?`<div class="item">${card(s,i)}<label><small>Registrar nova faixa</small><select data-g="${i}">${B.map((b,j)=>`<option value="${j}" ${j==s.f?'selected':''}>${b[0]} (${b[1]})</option>`).join('')}</select></label>${B[s.f+1]?`<label><small>Carência para a próxima (meses)</small><input type="number" min="0" data-c="${s.f+1}" value="${D.car[s.f+1]??B[s.f+1][4]}"></label>`:''}</div>`:'').join('');
+ }else if(tab==2){
+  h=filtro()+lista().map(([s,i])=>`<details class="item"><summary>${esc(s.n)} <small>(${s.ativo?'ativo':'inativo'})</small></summary><p><small>Responsável: ${esc(s.r)}. Nascimento: ${br(s.nasc)}</small><br>${saude(s)}<br>${lista3(s,i)}<small class="no">${Q.filter((q,j)=>s.parq?.r[j]).map(q=>'Sim: '+q).join('<br>')}</small></p><label>Tratamento do responsável<select data-tr="${i}">${['','Sr.','Sra.'].map(v=>`<option ${s.tr==v?'selected':''}>${v}</option>`).join('')}</select></label><label>Plano<select data-pl="${i}">${planOpt(s.plano??'')}</select></label><label>E-mail do responsável<input type="email" data-em="${i}" value="${esc(s.email||'')}"></label><label>Turma<select data-t="${i}">${opt(s.t)}</select></label><button data-a="ativo" data-i="${i}">${s.ativo?'Inativar':'Reativar'}</button>${['FJERJ','CBJ'].map(k=>`<label>Registro ${k}<input data-r="${k}" data-i="${i}" value="${esc(s.reg[k]||'')}"></label>${k=='FJERJ'?`<label><small>Foto da carteirinha FJERJ${s.cart[k]||s.cartId?' (enviada)':''}</small><input type="file" accept="image/*" data-u="${k}" data-i="${i}"></label>`:''}`).join('')}</details>`).join('')+
+  `<div class="item"><b>Planos de valores</b><br><small>${D.planos.map(p=>esc(p.n)+': '+rs(p.v)).join('<br>')||'Nenhum plano criado.'}</small><label>Nome do plano<input id="pn"></label><label>Valor mensal (R$)<input id="pv" inputmode="decimal"></label><button data-a="plano">Salvar plano</button></div><div class="item"><b>Turmas</b><br><small>${D.turmas.map(esc).join(', ')}</small><label>Nova turma<input id="nt"></label><button data-a="turma">Cadastrar turma</button></div><div class="item"><b>Nova matrícula</b><label>Turma<select id="ft">${opt(0)}</select></label><label>Plano<select id="fpl">${planOpt('')}</select></label><label>Aluno<input id="fn"></label><label>Tratamento<select id="ftr"><option>Sr.</option><option>Sra.</option></select></label><label>Responsável<input id="fr"></label><label>E-mail Google do responsável<input id="fe" type="email"></label><label>Nascimento<input id="fd" type="date"></label><label>Faixa atual<select id="ff">${B.map((b,j)=>`<option value="${j}">${b[0]} (${b[1]})</option>`).join('')}</select></label><label>Na faixa desde<input id="fg" type="date" value="${today}"></label><button class="on" data-a="add">Matricular aluno</button></div>`;
+ }else if(tab==5){h=muralForm();
+ }else if(tab==4){h=compForm();
+ }else{
+  h=`<label>Mês de referência<input type="month" id="ref" value="${ref}"></label>`+filtro()+lista().map(([s,i])=>`<div class="item"><span>${esc(s.n)}<br>${pago(s)}</span><label><small>Valor (R$)</small><input id="v${i}" inputmode="decimal" value="${!s.pg[ref]&&planoDe(s)?planoDe(s).v.toFixed(2).replace('.',','):ultimo(s)}"></label><label><small>Forma de pagamento</small><select id="f${i}">${['','Pix','Cartão','Dinheiro'].map(f=>`<option value="${f}" ${(s.pg[ref]?.t||'')==f?'selected':''}>${f||'Escolha'}</option>`).join('')}</select></label><p><button class="on" data-a="pay" data-i="${i}">Salvar pagamento</button> ${s.pg[ref]?`<button data-a="del" data-i="${i}">Desfazer</button>`:''}</p><details><summary><small>Histórico</small></summary><small>${historico(s)}</small></details></div>`).join('')+
+  `<div class="item"><b>Assinatura do relatório</b>${[['nome','Nome do professor'],['grad','Graduação'],['fj','Registro FJERJ'],['cbj','Registro CBJ']].map(([k,t])=>`<label>${t}<input data-p="${k}" value="${esc(D.prof?.[k]||'')}"></label>`).join('')}</div>`;
+ }
+ $('view').innerHTML=h;
+}
+async function pdf(){
+ const dl=await window.claude?.use('downloads');
+ if(!dl||!window.jspdf){aviso='PDF indisponível nesta visualização.';return draw()}
+ const fin=tab==3,nome=['Geral','Ativos','Inativos'][fil],d=new jspdf.jsPDF({orientation:fin?'p':'l'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),azul=[5,32,74],verm=[216,17,28];
+ if(!d.autoTable){aviso='Não foi possível montar as tabelas.';return draw()}
+ const txt=(t,x,y,size,bold,o)=>{d.setFontSize(size);d.setFont('helvetica',bold?'bold':'normal');d.setTextColor(...azul);d.text(t,x,y,o)};
+ d.addImage($('logo'),'PNG',14,8,55,25.7);
+ txt(fin?'Relatório Financeiro':'Relatório de Alunos',W-14,18,16,true,{align:'right'});
+ txt(fin?`Referência: ${br(ref)} | ${nome}`:`Situação: ${nome}`,W-14,25,10,false,{align:'right'});
+ txt('Emitido em '+br(today),W-14,31,9,false,{align:'right'});
+ d.setDrawColor(...verm);d.setLineWidth(1);d.line(14,38,W-14,38);
+ let y=46;
+ const tabela=(titulo,head,body,extra={})=>{if(y>H-40){d.addPage();y=18}txt(titulo,14,y,11,true);d.autoTable({startY:y+3,head:[head],body:body.length?body:[[{content:'Sem registros.',colSpan:head.length}]],theme:'grid',margin:{left:14,right:14,bottom:18},styles:{fontSize:9,cellPadding:2.5,textColor:azul,lineColor:[205,212,226]},headStyles:{fillColor:azul,textColor:255},footStyles:{fillColor:[232,236,245],textColor:azul},alternateRowStyles:{fillColor:[246,248,252]},showFoot:'lastPage',...extra});y=d.lastAutoTable.finalY+10};
+ const L=lista().map(([s])=>s);
+ if(fin){
+  const total=L.reduce((t,s)=>t+(s.pg[ref]&&vd(s.pg[ref]).v||0),0),pagos=L.filter(s=>s.pg[ref]).length;
+  tabela(`Mensalidades de ${br(ref)}`,['Aluno','Turma','Situação','Valor','Pago em','Forma'],L.map(s=>{const p=s.pg[ref]&&vd(s.pg[ref]);return[s.n,D.turmas[s.t],p?'Pago':'Pendente',p?rs(p.v):'-',p?br(p.d):'-',p?.t||'-']}),{foot:[[{content:`Total recebido (${pagos} pagos, ${L.length-pagos} pendentes)`,colSpan:3},{content:rs(total),colSpan:3}]]});
+  tabela('Histórico de pagamentos',['Aluno','Mês','Valor','Pago em','Forma'],L.flatMap(s=>Object.keys(s.pg).sort().reverse().map(m=>[s.n,br(m),rs(vd(s.pg[m]).v),br(vd(s.pg[m]).d),vd(s.pg[m]).t||'-'])));
+  const p=D.prof||{},c=W/2;if(y>H-58){d.addPage();y=18}y+=22;
+  d.setDrawColor(...azul);d.setLineWidth(.4);d.line(c-45,y,c+45,y);
+  txt(`${p.nome||'Nome'}  |  ${p.grad||'Graduação'}`,c,y+6,11,true,{align:'center'});
+  txt(`FJERJ: ${p.fj||'________'}  |  CBJ: ${p.cbj||'________'}`,c,y+12,10,false,{align:'center'});
+ }else tabela('Alunos',['Aluno','Turma','Responsável','Nascimento','Faixa','FJERJ','CBJ','Situação'],L.map(s=>[s.n,D.turmas[s.t],s.r,br(s.nasc),B[s.f][0]+' ('+B[s.f][1]+')',s.reg.FJERJ||'-',s.reg.CBJ||'-',s.ativo?'Ativo':'Inativo']),{foot:[[{content:'Total de alunos: '+L.length,colSpan:8}]]});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);txt('Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.',14,H-8,8);txt(`Página ${i} de ${n}`,W-14,H-8,8,false,{align:'right'})}
+ try{await dl.save({filename:`${fin?'financeiro':'alunos'}-${nome.toLowerCase()}.pdf`,data:d.output('blob')});aviso='PDF salvo.'}catch(e){aviso='O PDF não foi salvo.'}
+ draw();
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,i=+t.dataset.i,s=D.al[i];aviso='';
+ if(papel=='professor'&&['assina','parq','ci','lido'].includes(a)){t.textContent='Só o responsável pode usar';return}
+ if(a=='pdf')return pdf();
+ if(a=='who')who=i;
+ if(a=='tab'){tab=i;fil=0}
+ if(a=='fil')fil=i;
+ if(a=='pres'||a=='falta'){const k=a=='pres'?'pres':'faltas',tinha=s[k].includes(today);s.pres=s.pres.filter(d=>d!=today);s.faltas=s.faltas.filter(d=>d!=today);if(!tinha){s[k].push(today);s.ci=(s.ci||[]).filter(d=>d!=today)}
+  api({acao:'marcar',aluno_id:s.id,data:today,situacao:tinha?'':(a=='pres'?'presente':'falta')}).catch(erro)}
+ if(a=='turma'){const n=$('nt').value.trim();if(!n)return;D.turmas.push(n)}
+ if(a=='parq'){const r=Q.map((q,j)=>document.querySelector(`[name=q${j}]:checked`));if(r.includes(null)){$('pm').textContent='Responda todas as perguntas.';return}try{await api({acao:'parq',aluno_id:D.al[kid].id,respostas:r.map(x=>x.value=='1')})}catch(err){$('pm').textContent=err.message;return}D.al[kid].parq={r:r.map(x=>x.value=='1'),d:today}}
+ if(a=='ativo')s.ativo=!s.ativo;
+ if(a=='tpdf'){termoPdf(s,t.dataset.k).then(ok=>{if(!ok)t.textContent='PDF não salvo'});return}
+ if(a=='limpa'){$('sig').getContext('2d').clearRect(0,0,600,200);riscou=false;return}
+ if(a=='assina'){const al=D.al[kid],k=pendente(al),n=$('tn').value.trim(),c=$('tc').value.trim(),o=k=='img'?$('tok').value:'1';
+  if(!n||c.replace(/\D/g,'').length!=11||!o||!riscou){$('lm').textContent='Preencha o nome, o CPF com 11 números'+(k=='img'?', a decisão':'')+' e assine.';return}
+  const sig=$('sig').toDataURL('image/png');try{await api({acao:'termo',aluno_id:al.id,tipo:k,nome:n,cpf:c,autorizado:o=='1',texto:T[k][1],assinatura:sig})}catch(err){$('lm').textContent=err.message;return}
+  (al.termos||={})[k]={n,c,d:today,ok:o=='1',sig}}
+ if(a=='ci'){const al=D.al[kid];try{const r=await api({acao:'checkin',aluno_id:al.id});al.ci=(al.ci||[]).filter(d=>d!=today);if(r.ativo)al.ci.push(today)}catch(err){t.textContent=err.message;return}}
+ if(a=='copia'){const k=PIX[i],ok=()=>t.textContent='Copiado',nao=()=>t.textContent='Toque na chave para copiar';navigator.clipboard?navigator.clipboard.writeText(k).then(ok,nao):nao();return}
+ if(a=='plano'){const n=$('pn').value.trim(),x=$('pv').value.replace(/[R$\s]/g,''),v=Number(x.includes(',')?x.replace(/\./g,'').replace(',','.'):x);if(!n||!(v>0)){t.textContent='Informe nome e valor';return}const p=D.planos.find(p=>p.n==n);p?p.v=v:D.planos.push({n,v})}
+ if(a=='exame'){const d=$('ed').value,ate=$('ea').value;if(!d||!ate||ate>d){t.textContent='Informe datas válidas';return}D.exame={d,ate}}
+ if(a=='mural'){const tt=$('mt').value.trim(),m=$('mm').value.trim();if(!tt||!m){$('me').textContent='Preencha título e mensagem.';return}let imgId='';if(foto){try{imgId=(await api({acao:'enviar_imagem',nome:'aviso.jpg',dataUrl:foto})).id}catch(err){$('me').textContent=err.message;return}}
+  (D.avisos||=[]).push({id:String(Date.now()),d:today,t:tt,m,img:foto,imgId})}
+ if(a=='delav')D.avisos.splice(i,1);
+ if(a=='lido'){D.visto=Math.max(0,...(D.avisos||[]).map(x=>+x.id));api({acao:'lido',ultimo_id:D.visto}).catch(erro)}
+ if(a=='comp'){const n=$('cn').value.trim(),d=$('cd').value,x=D.al[$('ca').value];if(!n||!d||!x){$('cm').textContent='Informe aluno, competição e data.';return}(x.comp||=[]).push({n,d,cat:$('cc').value.trim(),col:$('cr').value})}
+ if(a=='delc')s.comp.splice(+t.dataset.j,1);
+ if(a=='del')delete s.pg[ref];
+ if(a=='pay'){const x=$('v'+i).value.replace(/[R$\s]/g,''),v=Number(x.includes(',')?x.replace(/\./g,'').replace(',','.'):x);if(!(v>0)){t.textContent='Informe o valor';return}const forma=$('f'+i).value;if(!forma){t.textContent='Escolha a forma de pagamento';return}s.pg[ref]={v,d:today,t:forma}}
+ if(a=='add'){const n=$('fn').value.trim(),r=$('fr').value.trim(),nasc=$('fd').value,desde=$('fg').value,f=+$('ff').value;
+  const em=$('fe').value.trim().toLowerCase();
+  if(!n||!r||!nasc||!desde||!/^\S+@\S+\.\S+$/.test(em)){t.textContent='Preencha todos os campos, com um e-mail válido';return}
+  D.al.push({id:'a'+Date.now().toString(36),email:em,plano:$('fpl').value,tr:$('ftr').value,n,r,nasc,f,desde,ativo:true,t:+$('ft').value,faltas:[],pres:[],hist:[{f,d:desde}],pg:{},reg:{},cart:{}})}
+ save();draw();
+});
+const alerta=b=>b.textContent='Preencha todos os campos e toque de novo';
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(t.id=='kid')kid=+t.value;
+ else if(t.id=='ref')ref=t.value||mes;
+ else if(d.g){const s=D.al[d.g];s.f=+t.value;s.desde=today;s.hist.push({f:s.f,d:today})}
+ else if(d.c)D.car[d.c]=Math.max(0,+t.value);
+ else if(t.id=='tur')tur=+t.value;
+ else if(d.em)D.al[d.em].email=t.value.trim().toLowerCase();
+ else if(d.pl)D.al[d.pl].plano=t.value;
+ else if(d.tr)D.al[d.tr].tr=t.value;
+ else if(d.t)D.al[d.t].t=+t.value;
+ else if(d.p){(D.prof||={})[d.p]=t.value;return save()}
+ else if(d.r){D.al[d.i].reg[d.r]=t.value;return save()}
+ else if(t.id=='mi'){const f=t.files[0];foto='';$('mp').hidden=true;if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(img.src);$('mp').src=foto;$('mp').hidden=false};img.onerror=()=>$('me').textContent='Não foi possível abrir essa imagem.';img.src=URL.createObjectURL(f);return}
+ else if(d.u){const f=t.files[0];if(!f)return;const img=new Image();img.onload=async()=>{const k=Math.min(1,800/img.width),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.7);try{const r=await api({acao:'enviar_imagem',nome:'carteirinha-'+D.al[d.i].id+'.jpg',dataUrl:url});D.al[d.i].cartId=r.id;D.al[d.i].cart[d.u]=url}catch(err){erro(err)}URL.revokeObjectURL(img.src);save();t.previousSibling?.remove?.();draw()};img.src=URL.createObjectURL(f);return}
+ else return;
+ save();draw();
+});
 
-  <section class="card" id="entrada">
-    <p><b>Bem-vindo!</b> Entre com a sua conta Google para continuar.</p>
-    <div id="botao"></div>
-  </section>
-
-  <section class="card" id="resultado" hidden>
-    <p id="status" role="status"></p>
-    <button id="sair" hidden>Sair</button>
-  </section>
-
-  <footer id="rodape">Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.</footer>
-</main>
-
-<script>
-const CLIENT_ID = '718631361035-lsaj1g8me7eoqfl3ccnr6lcbl2117m97.apps.googleusercontent.com';
-const API = 'https://script.google.com/macros/s/AKfycby4W_RzYcdu18XJx5aKwrqB74nqErfTvr5nzGeYnBd9rDHXYPQdI4c1_DSImvQ6Bh-JJw/exec';
-const $ = id => document.getElementById(id);
-let token = '';
-
+/* ---------- Conexão com o servidor ---------- */
+const CLIENT_ID='718631361035-lsaj1g8me7eoqfl3ccnr6lcbl2117m97.apps.googleusercontent.com';
+const API='https://script.google.com/macros/s/AKfycby4W_RzYcdu18XJx5aKwrqB74nqErfTvr5nzGeYnBd9rDHXYPQdI4c1_DSImvQ6Bh-JJw/exec';
+let token='',papel='',emailAtual='',carregado=false,base='',baseT={},baseCfg={},fila=Promise.resolve();
+const imgs={};
+const estado=(m,er)=>{const x=$('estado');x.textContent=m;x.className=er?'no':''};
+const erro=e=>estado('Erro: '+e.message,true);
 // Sem cabeçalhos extras: evita a checagem prévia (CORS) que o Apps Script não aceita.
-async function chamar(corpo) {
-  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ token, ...corpo }) });
-  const j = await r.json();
-  if (!j.ok) throw new Error(j.erro);
-  return j.dados;
-}
-
-async function aoEntrar(resposta) {
-  token = resposta.credential;
-  $('entrada').hidden = true;
-  $('resultado').hidden = false;
-  $('status').className = '';
-  $('status').textContent = 'Conectando...';
-  try {
-    const d = await chamar({ acao: 'carregar' });
-    const quem = d.papel === 'professor' ? 'Professor' : 'Responsável';
-    $('status').className = 'ok';
-    $('status').textContent = `Conectado como ${d.email}. Acesso: ${quem}. Alunos visíveis: ${d.tabelas.Alunos.length}.`;
-    if (d.config.polo) $('rodape').textContent = d.config.polo;
-  } catch (e) {
-    $('status').className = 'erro';
-    $('status').textContent = 'Não foi possível entrar: ' + e.message;
-  }
-  $('sair').hidden = false;
-}
-
-$('sair').onclick = () => {
-  token = '';
-  google.accounts.id.disableAutoSelect();
-  $('resultado').hidden = true;
-  $('entrada').hidden = false;
-};
-
-window.onload = () => {
-  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: aoEntrar });
-  google.accounts.id.renderButton($('botao'),
-    { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'pt-BR' });
-};
-</script>
-</body>
-</html>
+async function api(corpo){
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({token,...corpo})});
+ const j=await r.json();
+ if(!j.ok){if(/expirado|Faça login/.test(j.erro))sessaoExpirou();throw new Error(j.erro)}
+ return j.dados}
+function sessaoExpirou(){token='';$('app').hidden=true;$('login').hidden=false;$('loginmsg').className='no';$('loginmsg').textContent='Sua sessão expirou. Entre de novo para continuar.'}
+async function carregarImagem(id){if(!id)return'';if(!imgs[id])imgs[id]=(await api({acao:'ler_imagem',id})).dataUrl;return imgs[id]}
+async function imagens(){
+ for(const s of D.al)if(papel!='professor'&&s.cartId&&!s.cart.FJERJ){try{s.cart.FJERJ=await carregarImagem(s.cartId)}catch(e){}}
+ for(const a of D.avisos)if(a.imgId&&!a.img){try{a.img=await carregarImagem(a.imgId)}catch(e){}}
+ if(!ocupado())draw()}
+const ocupado=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'')||riscou;
+function garantirIds(){
+ for(const [lista,ids] of [[D.turmas,'turmaIds'],[D.planos,'planoIds']]){D[ids]=D[ids]||[];lista.forEach((x,i)=>{if(!D[ids][i])D[ids][i]=String(Math.max(0,...D[ids].map(Number))+1)})}}
+/* Tabelas da planilha -> dados do app */
+function montar(d){
+ const T=d.tabelas,C=d.config,por=(a,k)=>{const m={};a.forEach(x=>(m[x[k]]||=[]).push(x));return m},ord=a=>a.slice().sort((x,y)=>Number(x.id)-Number(y.id));
+ const tu=ord(T.Turmas),pl=ord(T.Planos),pr=por(T.Presencas,'aluno_id'),ci=por(T.Checkins,'aluno_id'),gr=por(T.Graduacoes,'aluno_id'),pg=por(T.Pagamentos,'aluno_id'),co=por(T.Competicoes,'aluno_id'),pq=por(T.PARQ,'aluno_id'),te=por(T.Termos,'aluno_id');
+ const o={turmas:tu.map(x=>x.nome),turmaIds:tu.map(x=>x.id),planos:pl.map(x=>({n:x.nome,v:Number(x.valor)})),planoIds:pl.map(x=>x.id),conf:d.confirmados||{},car:{},prof:{},exame:null,
+  avisos:T.Avisos.map(a=>({id:a.id,d:a.data,t:a.titulo,m:a.mensagem,imgId:a.imagem_arquivo,img:''})),visto:Math.max(0,...T.Leituras.map(x=>Number(x.ultimo_aviso_id)||0))};
+ Object.entries(C).forEach(([k,v])=>{if(k.startsWith('car_'))o.car[k.slice(4)]=Number(v);if(k.startsWith('prof_'))o.prof[k.slice(5)]=v});
+ if(C.exame_data&&C.exame_ate)o.exame={d:C.exame_data,ate:C.exame_ate};
+ o.al=T.Alunos.map(a=>{const p=pr[a.id]||[],pi=o.planoIds.indexOf(a.plano_id);
+  const s={id:a.id,n:a.nome,nasc:a.nascimento,r:a.responsavel,tr:a.tratamento,email:a.email_responsavel,t:Math.max(0,o.turmaIds.indexOf(a.turma_id)),plano:pi>=0?String(pi):'',f:Number(a.faixa)||0,desde:a.faixa_desde,reg:{FJERJ:a.registro_fjerj,CBJ:a.registro_cbj},cart:{},cartId:a.carteirinha_fjerj_arquivo,ativo:a.ativo!=='nao',
+   pres:p.filter(x=>x.situacao=='presente').map(x=>x.data),faltas:p.filter(x=>x.situacao=='falta').map(x=>x.data),ci:(ci[a.id]||[]).map(x=>x.data),
+   hist:(gr[a.id]||[]).map(x=>({f:Number(x.faixa),d:x.data})),pg:{},comp:(co[a.id]||[]).map(x=>({n:x.competicao,d:x.data,cat:x.categoria,col:x.resultado})),termos:{}};
+  if(!s.hist.length)s.hist=[{f:s.f,d:s.desde}];
+  (pg[a.id]||[]).forEach(x=>s.pg[x.mes]={v:Number(x.valor),d:x.data_pagamento,t:x.forma});
+  const q=(pq[a.id]||[])[0];if(q)s.parq={d:q.data,r:[1,2,3,4,5,6,7].map(i=>q['p'+i]=='sim')};
+  (te[a.id]||[]).forEach(x=>s.termos[x.tipo]={n:x.nome,c:x.cpf,d:iso(new Date(x.data_hora)),ok:x.autorizado=='sim',sigId:x.assinatura_arquivo,sig:''});
+  return s});
+ return o}
+/* Dados do app -> tabelas da planilha (só o que o professor grava) */
+function tabelasDeD(){
+ garantirIds();const A=[],G=[],P=[],Cm=[];
+ D.al.forEach(s=>{
+  A.push({id:s.id,nome:s.n,nascimento:s.nasc,responsavel:s.r,tratamento:s.tr||'',email_responsavel:s.email||'',turma_id:D.turmaIds[s.t]||'',plano_id:s.plano===''||s.plano==null?'':(D.planoIds[+s.plano]||''),faixa:s.f,faixa_desde:s.desde,registro_fjerj:s.reg.FJERJ||'',registro_cbj:s.reg.CBJ||'',carteirinha_fjerj_arquivo:s.cartId||'',ativo:s.ativo?'sim':'nao'});
+  s.hist.forEach(g=>G.push({aluno_id:s.id,faixa:g.f,data:g.d}));
+  Object.entries(s.pg).forEach(([m,x])=>{x=vd(x);P.push({aluno_id:s.id,mes:m,valor:x.v,data_pagamento:x.d,forma:x.t||''})});
+  (s.comp||[]).forEach(c=>Cm.push({aluno_id:s.id,competicao:c.n,data:c.d,categoria:c.cat,resultado:c.col}))});
+ return{Alunos:A,Turmas:D.turmas.map((n,i)=>({id:D.turmaIds[i],nome:n})),Planos:D.planos.map((p,i)=>({id:D.planoIds[i],nome:p.n,valor:p.v})),Graduacoes:G,Pagamentos:P,Competicoes:Cm,
+  Avisos:(D.avisos||[]).map(a=>({id:a.id,data:a.d,titulo:a.t,mensagem:a.m,imagem_arquivo:a.imgId||''}))}}
+function configDeD(){const c={};Object.entries(D.car||{}).forEach(([k,v])=>c['car_'+k]=String(v));Object.entries(D.prof||{}).forEach(([k,v])=>c['prof_'+k]=v);if(D.exame){c.exame_data=D.exame.d;c.exame_ate=D.exame.ate}return c}
+function marcarBase(){const t=tabelasDeD();baseT={};Object.keys(t).forEach(k=>baseT[k]=JSON.stringify(t[k]));baseCfg=configDeD()}
+function persist(){if(papel!='professor')return;fila=fila.then(enviar)}
+async function enviar(){
+ const t=tabelasDeD(),c=configDeD();
+ try{
+  for(const k of Object.keys(t)){const j=JSON.stringify(t[k]);if(j!==baseT[k]){estado('Salvando...');await api({acao:'gravar',tabela:k,linhas:t[k]});baseT[k]=j}}
+  for(const k of new Set([...Object.keys(c),...Object.keys(baseCfg)]))if(c[k]!==baseCfg[k]){estado('Salvando...');await api({acao:'config',chave:k,valor:c[k]??''});baseCfg[k]=c[k]}
+  estado('Salvo')
+ }catch(e){erro(e)}}
+async function iniciar(d){
+ papel=d.papel;emailAtual=d.email;D=montar(d);base=JSON.stringify(D);PIX=[d.config.pix1,d.config.pix2].filter(Boolean);
+ if(d.config.polo)$('rodape').textContent=d.config.polo;
+ who=papel=='professor'?0:1;tab=0;kid=0;if(papel=='professor')marcarBase();
+ $('quem').textContent=(papel=='professor'?'Professor: ':'')+d.email;
+ carregado=true;$('login').hidden=true;$('app').hidden=false;draw();imagens()}
+async function atualizar(){
+ if(ocupado())return;let d;try{d=await api({acao:'carregar'})}catch(e){return}
+ const n=montar(d);
+ if(papel=='professor'){let mudou=false;const ks=o=>Object.keys(o||{}).sort().join();
+  n.al.forEach(x=>{const s=D.al.find(y=>y.id==x.id);if(!s)return;
+   ['ci','parq'].forEach(k=>{if(JSON.stringify(x[k])!=JSON.stringify(s[k])){s[k]=x[k];mudou=true}});
+   if(ks(x.termos)!=ks(s.termos)){s.termos=x.termos;mudou=true}});
+  if(mudou&&!ocupado())draw()}
+ else{const j=JSON.stringify(n);if(j==base)return;base=j;const id=D.al[kid]?.id;D=n;kid=Math.max(0,D.al.findIndex(s=>s.id==id));if(!ocupado())draw();imagens()}}
+function emailDe(c){try{return JSON.parse(atob(c.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email}catch(e){return''}}
+async function aoEntrar(r){
+ if(carregado&&emailDe(r.credential)!=emailAtual){location.reload();return}
+ token=r.credential;$('loginmsg').textContent='';
+ if(carregado){$('login').hidden=true;$('app').hidden=false;persist();return}
+ $('loginmsg').className='';$('loginmsg').textContent='Conectando...';
+ try{await iniciar(await api({acao:'carregar'}))}catch(e){$('loginmsg').className='no';$('loginmsg').textContent=e.message}}
+$('sair').onclick=()=>{try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()};
+setInterval(()=>{if(carregado&&token&&!document.hidden)atualizar()},45000);
+document.addEventListener('visibilitychange',()=>{if(carregado&&token&&!document.hidden)atualizar()});
+window.onload=()=>{google.accounts.id.initialize({client_id:CLIENT_ID,callback:aoEntrar,auto_select:true});
+ google.accounts.id.renderButton($('botao'),{theme:'filled_blue',size:'large',text:'signin_with',locale:'pt-BR'});google.accounts.id.prompt()};
+</script></body></html>
