@@ -72,14 +72,14 @@ const lista3=(s,i)=>Object.entries(T).map(([k,[t]])=>{const x=s.termos?.[k];retu
 const termoForm=s=>{const k=pendente(s),n=Object.keys(T).indexOf(k)+1;return `<h2 style="font-size:1.2rem">Termo ${n} de 3</h2><label>Aluno<select id="kid">${D.al.map((x,i)=>`<option value="${i}" ${i==kid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><div class="item"><b>${T[k][0]}</b><p><small>${T[k][1]}</small></p>${k=='img'?'<label>Sua decisão<select id="tok"><option value="">Escolha</option><option value="1">Autorizo</option><option value="0">Não autorizo</option></select></label>':''}<label>Nome completo do responsável<input id="tn" value="${esc(s.r)}"></label><label>CPF<input id="tc" inputmode="numeric"></label><small>Assine com o dedo:</small><canvas id="sig" width="600" height="200" style="width:100%;background:#fff;border:1px solid var(--ln);border-radius:8px;touch-action:none"></canvas><p><button data-a="limpa">Limpar</button> <button class="on" data-a="assina">${k=='lgpd'?'Assinar e entrar com Google (simulação)':'Assinar'}</button></p><small id="lm" class="no" role="status"></small></div>`};
 const baixador={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 async function termoPdf(s,k){
- const dl=baixador;if(!dl||!window.jspdf)return false;
+ const dl=baixador;if(!window.jspdf)throw new Error('a biblioteca de PDF não carregou. Atualize a página.');
  const x=s.termos[k];if(!x.sig&&x.sigId)x.sig=await carregarImagem(x.sigId);const d=new jspdf.jsPDF();d.addImage($('logo'),'PNG',14,8,55,25.7);d.setDrawColor(216,17,28);d.setLineWidth(1);d.line(14,38,196,38);d.setTextColor(5,32,74);
  d.setFontSize(14);d.text(T[k][0],105,50,{align:'center'});d.setFontSize(11);
  const corpo=d.splitTextToSize(T[k][1],180);d.text(corpo,14,62);let y=62+corpo.length*6+8;
  ['Aluno: '+s.n,'Responsável: '+x.n,'CPF: '+x.c,...(k=='img'?['Decisão: '+(x.ok?'AUTORIZO':'NÃO AUTORIZO')]:[]),'Data: '+br(x.d)].forEach(t=>{d.text(t,14,y);y+=7});
  d.addImage(x.sig,'PNG',65,y+6,80,26.7);d.setDrawColor(5,32,74);d.setLineWidth(.4);d.line(60,y+34,150,y+34);d.text(x.n,105,y+40,{align:'center'});
  d.setFontSize(8);d.text('Equipe Vinicius Vidal Team é Polo oficial do Judô Clube Ren-Sei-Kan, registrado na FJERJ e CBJ.',105,289,{align:'center'});
- try{await dl.save({filename:`termo-${k}.pdf`,data:d.output('blob')});return true}catch(e){return false}
+ await dl.save({filename:`termo-${k}.pdf`,data:d.output('blob')});return true
 }
 let riscou=false,desenha=false;
 const ponto=e=>{const c=e.target,r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
@@ -177,7 +177,7 @@ document.addEventListener('click',async e=>{
  if(a=='turma'){const n=$('nt').value.trim();if(!n)return;D.turmas.push(n)}
  if(a=='parq'){const r=Q.map((q,j)=>document.querySelector(`[name=q${j}]:checked`));if(r.includes(null)){$('pm').textContent='Responda todas as perguntas.';return}try{await api({acao:'parq',aluno_id:D.al[kid].id,respostas:r.map(x=>x.value=='1')})}catch(err){$('pm').textContent=err.message;return}D.al[kid].parq={r:r.map(x=>x.value=='1'),d:today}}
  if(a=='ativo')s.ativo=!s.ativo;
- if(a=='tpdf'){termoPdf(s,t.dataset.k).then(ok=>{if(!ok)t.textContent='PDF não salvo'});return}
+ if(a=='tpdf'){t.textContent='Gerando...';try{await termoPdf(s,t.dataset.k);t.textContent='PDF'}catch(err){t.textContent='PDF não salvo: '+err.message}return}
  if(a=='limpa'){$('sig').getContext('2d').clearRect(0,0,600,200);riscou=false;return}
  if(a=='assina'){const al=D.al[kid],k=pendente(al),n=$('tn').value.trim(),c=$('tc').value.trim(),o=k=='img'?$('tok').value:'1';
   if(!n||c.replace(/\D/g,'').length!=11||!o||!riscou){$('lm').textContent='Preencha o nome, o CPF com 11 números'+(k=='img'?', a decisão':'')+' e assine.';return}
