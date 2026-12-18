@@ -70,8 +70,9 @@ pratica:['Termo de autorização para prática de judô','Autorizo o aluno a pra
 const pendente=s=>Object.keys(T).find(k=>!s.termos?.[k]);
 const lista3=(s,i)=>Object.entries(T).map(([k,[t]])=>{const x=s.termos?.[k];return `<p><small>${t}: ${x?'assinado em '+br(x.d)+(k=='img'?(x.ok?' (autorizado)':' (não autorizado)'):''):'pendente'}</small>${x?` <button data-a="tpdf" data-i="${i}" data-k="${k}">PDF</button>`:''}</p>`}).join('');
 const termoForm=s=>{const k=pendente(s),n=Object.keys(T).indexOf(k)+1;return `<h2 style="font-size:1.2rem">Termo ${n} de 3</h2><label>Aluno<select id="kid">${D.al.map((x,i)=>`<option value="${i}" ${i==kid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><div class="item"><b>${T[k][0]}</b><p><small>${T[k][1]}</small></p>${k=='img'?'<label>Sua decisão<select id="tok"><option value="">Escolha</option><option value="1">Autorizo</option><option value="0">Não autorizo</option></select></label>':''}<label>Nome completo do responsável<input id="tn" value="${esc(s.r)}"></label><label>CPF<input id="tc" inputmode="numeric"></label><small>Assine com o dedo:</small><canvas id="sig" width="600" height="200" style="width:100%;background:#fff;border:1px solid var(--ln);border-radius:8px;touch-action:none"></canvas><p><button data-a="limpa">Limpar</button> <button class="on" data-a="assina">${k=='lgpd'?'Assinar e entrar com Google (simulação)':'Assinar'}</button></p><small id="lm" class="no" role="status"></small></div>`};
+const baixador={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 async function termoPdf(s,k){
- const dl=await window.claude?.use('downloads');if(!dl||!window.jspdf)return false;
+ const dl=baixador;if(!dl||!window.jspdf)return false;
  const x=s.termos[k];if(!x.sig&&x.sigId)x.sig=await carregarImagem(x.sigId);const d=new jspdf.jsPDF();d.addImage($('logo'),'PNG',14,8,55,25.7);d.setDrawColor(216,17,28);d.setLineWidth(1);d.line(14,38,196,38);d.setTextColor(5,32,74);
  d.setFontSize(14);d.text(T[k][0],105,50,{align:'center'});d.setFontSize(11);
  const corpo=d.splitTextToSize(T[k][1],180);d.text(corpo,14,62);let y=62+corpo.length*6+8;
@@ -115,7 +116,7 @@ function draw(){
  if(papel=='professor')nav('who',['Professor','Responsável'],who,'who');else $('who').innerHTML='';
  nav('tabs',who?[]:['Chamada','Faixas','Matrícula','Financeiro','Competições','Mural'],tab,'tab');
  let h='';
- if(who){const s=D.al[kid];
+ if(who&&!D.al.length){h='<div class="item">Cadastre um aluno na aba Matrícula para ver como o responsável enxerga o app.</div>'}else if(who){const s=D.al[kid];
   h=`<h2 style="font-size:1.2rem">${s.tr=='Sr.'?'Seja bem-vindo, Sr.':s.tr=='Sra.'?'Seja bem-vinda, Sra.':'Seja bem-vindo(a), Sr(a).'} ${esc(s.r)}</h2>${muralPai()}<label>Aluno<select id="kid">${D.al.map((x,i)=>`<option value="${i}" ${i==kid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><div class="item">${card(s,kid)}</div>${s.ativo?`<div class="item"><b>Treino de hoje, ${br(today)}</b><br><small>${esc(D.turmas[s.t])}</small><br><small><b>${confTxt(s)}</b></small>${s.pres.includes(today)||s.faltas.includes(today)?`<p>Chamada de hoje já registrada: <b>${s.pres.includes(today)?'Presente':'Falta'}</b></p>`:`<p><button class="${foi(s)?'':'on'}" data-a="ci">${foi(s)?'Cancelar check-in':'Fazer check-in'}</button></p>`}${foi(s)?'<small class="ok">Presença confirmada. O professor já pode ver.</small>':''}</div>`:''}
   <div class="item"><b>Competições</b>${comps(s)||'<br><small>Nenhum resultado registrado.</small>'}</div>${exameInfo()}${aulasDe(s)}${parqForm(s)}
   <div class="item"><b>Histórico de faixas</b>${s.hist.slice().reverse().map(g=>`<br><small>${br(g.d)}: ${B[g.f][0]} (${B[g.f][1]})</small>${belt(g.f)}`).join('')}</div>
@@ -138,7 +139,7 @@ function draw(){
  $('view').innerHTML=h;
 }
 async function pdf(){
- const dl=await window.claude?.use('downloads');
+ const dl=baixador;
  if(!dl||!window.jspdf){aviso='PDF indisponível nesta visualização.';return draw()}
  const fin=tab==3,nome=['Geral','Ativos','Inativos'][fil],d=new jspdf.jsPDF({orientation:fin?'p':'l'}),W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),azul=[5,32,74],verm=[216,17,28];
  if(!d.autoTable){aviso='Não foi possível montar as tabelas.';return draw()}
